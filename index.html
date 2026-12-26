@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12263f">
-<title>أتوبيس الحضانة</title>
+<title>Bus App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
@@ -283,8 +283,8 @@ function renderAuth(msg){
   <div class="wrap">
     <div class="hero">
       <div class="logo">${ICO.bus}</div>
-      <h1 class="h1" style="margin-top:12px">أتوبيس الحضانة</h1>
-      <p class="sub">متابعة الأتوبيس والسواق والأهل في مكان واحد</p>
+      <h1 class="h1" style="margin-top:12px">Bus App</h1>
+      <p class="sub">السواق والأهل والطفل في مكان واحد</p>
     </div>
     ${msg ? `<div class="err">${esc(msg)}</div>` : ""}
     <div class="card">
@@ -837,7 +837,7 @@ async function renderAdmin(tab){
   APP.innerHTML = `
   <div class="wrap">
     <div class="row between" style="margin-bottom:12px">
-      <div><h1 class="h1">لوحة الإدارة</h1><p class="sub">حضانة واحدة · أتوبيس الحضانة</p></div>
+      <div><h1 class="h1">لوحة الإدارة</h1><p class="sub">حضانة واحدة</p></div>
       <button class="btn ghost sm" id="logoutBtn">خروج</button>
     </div>
     <div id="adminBody"><div class="empty"><span class="e">⏳</span>بيحمّل…</div></div>
@@ -1143,7 +1143,7 @@ function renderNoConfig(){
   APP.innerHTML = `
   <div class="wrap">
     <div class="hero"><div class="logo">${ICO.bus}</div>
-      <h1 class="h1" style="margin-top:12px">أتوبيس الحضانة</h1></div>
+      <h1 class="h1" style="margin-top:12px">Bus App</h1></div>
     <div class="card">
       <div class="b" style="margin-bottom:6px">${initFailed ? "إعدادات فايربيس فيها غلط" : "فاضل خطوة واحدة"}</div>
       <p class="muted" style="margin:0 0 12px">
