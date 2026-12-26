@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12263f">
+<title>أتوبيس الحضانة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --navy:#12263f; --navy2:#1c3557; --bus:#f7b731; --bus-d:#d99a10;
+  --bg:#f4f6fa; --card:#ffffff; --muted:#6b7a90; --line:#e4e9f2;
+  --ok:#12855a; --okbg:#e7f6ee; --warn:#b7791f; --warnbg:#fdf3dd;
+  --bad:#c53030; --badbg:#fdecec; --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--navy); -webkit-tap-highlight-color:transparent;
+  font-size:15px; line-height:1.7;
+}
+button,input,select{font-family:inherit;font-size:15px}
+a{color:var(--navy2)}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 92px}
+.h1{font-size:20px;font-weight:700;margin:0}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:0 1px 3px rgba(18,38,63,.07);margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.spread{flex:1}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.b{font-weight:700}
+label.fld{display:block;margin-bottom:10px}
+label.fld span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:600}
+input[type=text],input[type=tel],input[type=password],input[type=number],select{
+  width:100%;padding:12px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fbfcfe;
+  color:var(--navy);outline:none;transition:border-color .15s;
+}
+input:focus,select:focus{border-color:var(--navy2);background:#fff}
+.btn{
+  text-decoration:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:13px 16px;border:none;border-radius:13px;background:var(--navy);color:#fff;
+  font-weight:700;font-size:16px;cursor:pointer;
+}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.55}
+.btn.bus{background:var(--bus);color:#3b2a00}
+.btn.ghost{background:#eef2f8;color:var(--navy)}
+.btn.warn{background:var(--warnbg);color:#8a5a00}
+.btn.plain{background:transparent;color:var(--muted);padding:9px 8px;width:auto;font-size:14px}
+.btn.ok{background:var(--okbg);color:var(--ok)}
+.btn.sm{padding:9px 12px;font-size:14px;border-radius:11px;width:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.warn{background:var(--warnbg);color:var(--warn)}
+.chip.bad{background:#e9eef6;color:#41536b}
+.chip.gray{background:#eef2f8;color:var(--muted)}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 0 14px}
+.logo{color:#fff}
+.logo svg{width:40px;height:40px}
+.logo{width:74px;height:74px;border-radius:22px;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 8px 22px rgba(18,38,63,.22)}
+.tabs{display:flex;background:#e9eef6;border-radius:13px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;border:none;background:transparent;padding:10px;border-radius:10px;font-weight:700;color:var(--muted);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(18,38,63,.12)}
+.roles{display:flex;gap:8px}
+.roles button{flex:1;padding:11px 6px;border-radius:12px;border:1.5px solid var(--line);background:#fbfcfe;font-weight:700;color:var(--muted);cursor:pointer;font-size:14px}
+.roles button.on{border-color:var(--navy);background:#fff;color:var(--navy)}
+.err{background:#fff;border:1px solid #f0dada;border-inline-start:3px solid var(--bad);color:#9b2c2c;padding:10px 12px;border-radius:12px;font-size:13px;margin-bottom:10px}
+.okmsg{background:var(--okbg);color:var(--ok);padding:10px 12px;border-radius:12px;font-size:13px;margin-bottom:10px}
+.thumb{width:74px;height:74px;border-radius:12px;object-fit:cover;border:1.5px solid var(--line);background:#eef2f8;cursor:pointer}
+.thumbwrap{display:inline-flex}
+.thumb.ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);text-align:center;line-height:1.3;padding:4px;font-weight:600}
+.filebox{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:13px;padding:10px;background:#fbfcfe}
+.filebox input{display:none}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:1200;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:none;background:none;padding:7px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-weight:700;cursor:pointer;position:relative}
+.nav button .ic{height:22px;display:flex;align-items:center}
+.nav button .ic svg{width:21px;height:21px}
+.nav button .lb{font-size:11px;line-height:1.35}
+.nav button.on{color:var(--navy)}
+.nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;border-radius:0 0 4px 4px;background:var(--bus)}
+.nav button .soon{font-size:9px;background:var(--warnbg);color:var(--warn);padding:0 6px;border-radius:999px;line-height:1.6;margin-top:1px}
+.nav button.soonitem .ic,.nav button.soonitem .lb{opacity:.62}
+#map{position:fixed;inset:0;z-index:0;background:#dfe6ee}
+.maphead{position:fixed;top:0;left:0;right:0;z-index:900;padding:10px 14px;display:flex;gap:10px;align-items:center;background:linear-gradient(#ffffffdd,#ffffff00)}
+.maphead .card{margin:0;flex:1;padding:10px 12px;box-shadow:0 6px 18px rgba(18,38,63,.14)}
+.sheet{position:fixed;left:12px;right:12px;bottom:70px;z-index:900;background:#fff;border-radius:18px;padding:14px;box-shadow:0 10px 34px rgba(18,38,63,.22)}
+.buspin svg{width:23px;height:23px;color:#3b2a00}
+.buspin{width:44px;height:44px;border-radius:50%;background:var(--bus);display:flex;align-items:center;justify-content:center;font-size:22px;border:3px solid #fff;box-shadow:0 3px 12px rgba(18,38,63,.35)}
+.offpin{background:#b9c3d0}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:2000;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:88%;text-align:center}
+.modal{position:fixed;inset:0;background:#000000e0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal img{max-width:100%;max-height:88vh;border-radius:12px}
+.section-t{font-size:13px;color:var(--muted);font-weight:700;margin:16px 4px 8px}
+.pill{display:flex;gap:8px;flex-wrap:wrap}
+.pill span{background:#eef2f8;color:var(--muted);font-size:12px;padding:5px 10px;border-radius:999px;font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+.empty .e{font-size:34px;display:block;margin-bottom:8px;opacity:.5}
+hr.sep{border:none;border-top:1px solid var(--line);margin:12px 0}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modalRoot"></div>
+
+<script src="config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+         createUserWithEmailAndPassword, signOut, deleteUser }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc,
+         collection, query, where, getDocs, onSnapshot, writeBatch, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ============ config / demo ============ */
+const CFG = (window.FIREBASE_CONFIG && typeof window.FIREBASE_CONFIG === "object") ? window.FIREBASE_CONFIG : null;
+const QS = new URLSearchParams(location.search);
+const DEMO = QS.has("demo");
+const DEMO_ROLE = QS.get("demo") || "auth";
+
+let app = null, auth = null, db = null;
+if (!DEMO && CFG) { app = initializeApp(CFG); auth = getAuth(app); db = getFirestore(app); }
+
+const ORG = "main";                 // جهة واحدة دلوقتي — البيانات متقسمة تحتها
+const APP = document.getElementById("app");
+const MODAL = document.getElementById("modalRoot");
+
+/* ============ helpers ============ */
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function normPhone(v){
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.startsWith("0020")) d = d.slice(4);
+  else if (d.startsWith("20") && d.length === 12) d = d.slice(2);
+  if (d.length === 10 && d.startsWith("1")) d = "0" + d;
+  return d;
+}
+function validPhone(v){ return /^01\d{9}$/.test(normPhone(v)); }
+function emailFor(v){ return normPhone(v) + "@microbus.app"; }
+function toast(msg){
+  const el = document.createElement("div");
+  el.className = "toast"; el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+function showImage(src){
+  MODAL.innerHTML = `<div class="modal" id="mm"><img src="${src}" alt=""></div>`;
+  document.getElementById("mm").addEventListener("click", () => MODAL.innerHTML = "");
+}
+function fmtTime(ms){
+  if (!ms) return "—";
+  const d = new Date(ms);
+  return d.toLocaleTimeString("ar-EG", {hour:"2-digit", minute:"2-digit"});
+}
+function ago(ms){
+  if (!ms) return "—";
+  const s = Math.floor((Date.now() - ms) / 1000);
+  if (s < 20) return "دلوقتي";
+  if (s < 60) return "قبل " + s + " ثانية";
+  const m = Math.floor(s / 60);
+  if (m < 60) return "قبل " + m + " دقيقة";
+  const h = Math.floor(m / 60);
+  return "قبل " + h + " ساعة";
+}
+function tsToMs(v){
+  if (!v) return 0;
+  if (typeof v.toMillis === "function") return v.toMillis();
+  if (v instanceof Date) return v.getTime();
+  if (typeof v === "number") return v;
+  return 0;
+}
+function statusChip(st){
+  if (st === "approved") return '<span class="chip ok">مقبول</span>';
+  if (st === "pending")  return '<span class="chip warn">تحت المراجعة</span>';
+  if (st === "rejected") return '<span class="chip bad">مرفوض</span>';
+  if (st === "suspended")return '<span class="chip bad">موقوف</span>';
+  return '<span class="chip gray">—</span>';
+}
+function clearSubs(){ (window.__subs || []).forEach(f => { try { f(); } catch(e){} }); window.__subs = []; }
+function sub(f){ (window.__subs = window.__subs || []).push(f); return f; }
+function stopBroadcastIfAny(){
+  if (window.__bc && window.__bc.watchId != null) { try { stopBroadcast(); } catch (e) {} }
+}
+
+/* image compression: keeps each photo well under Firestore's 1MB doc limit */
+async function compress(file){
+  let bmp;
+  try { bmp = await createImageBitmap(file); }
+  catch (e) {
+    bmp = await new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = rej;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  const maxSide = 900;
+  const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * scale);
+  c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  let q = 0.6, out = c.toDataURL("image/jpeg", q);
+  while (out.length > 230 * 1024 && q > 0.28) { q -= 0.08; out = c.toDataURL("image/jpeg", q); }
+  return out;
+}
+
+/* ============ nav ============ */
+const SV = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const ICO = {
+  bus:  `<svg ${SV}><rect x="3" y="4.5" width="18" height="11.5" rx="3"/><path d="M3 10.5h18"/><path d="M7 20h.01M17 20h.01"/><circle cx="7.6" cy="13.2" r=".9" fill="currentColor" stroke="none"/><circle cx="16.4" cy="13.2" r=".9" fill="currentColor" stroke="none"/></svg>`,
+  pin:  `<svg ${SV}><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>`,
+  alert:`<svg ${SV}><path d="M12 3.6 21 19.6H3z"/><path d="M12 9.6v4.4"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg>`,
+  user: `<svg ${SV}><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.2c0-3.7 3.4-5.6 7.5-5.6s7.5 1.9 7.5 5.6"/></svg>`,
+  bell: `<svg ${SV}><path d="M18 15.5V10a6 6 0 1 0-12 0v5.5L4.5 18.5h15z"/><path d="M9.6 21.2a2.5 2.5 0 0 0 4.8 0"/></svg>`,
+  inbox:`<svg ${SV}><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 12.5h4.6l1.7 2.7h5.4l1.7-2.7H21"/></svg>`,
+  car:  `<svg ${SV}><path d="M4 16.5v-4l2.2-4.2h11.6L20 12.5v4"/><rect x="3.4" y="16.5" width="17.2" height="3" rx="1.5"/><circle cx="7.2" cy="19.5" r="1.3"/><circle cx="16.8" cy="19.5" r="1.3"/></svg>`,
+  hash: `<svg ${SV}><path d="M9.4 4 7.8 20M16.2 4l-1.6 16M4 9.2h16M3.4 14.8h16"/></svg>`,
+  chart:`<svg ${SV}><path d="M4.2 20V11M10 20V5M15.8 20v-6.2M2.6 20h18.8"/></svg>`
+};
+
+const NAV = {
+  driver: [
+    {id:"home", ic:"bus", t:"موقعي"},
+    {id:"route", ic:"pin", t:"خط السير", soon:true},
+    {id:"complaints", ic:"alert", t:"البلاغات", soon:true},
+    {id:"me", ic:"user", t:"حسابي"}
+  ],
+  parent: [
+    {id:"map", ic:"pin", t:"الخريطة"},
+    {id:"child", ic:"user", t:"الطفل", soon:true},
+    {id:"notifs", ic:"bell", t:"الإشعارات", soon:true},
+    {id:"me", ic:"user", t:"حسابي"}
+  ],
+  admin: [
+    {id:"pending", ic:"inbox", t:"الطلبات"},
+    {id:"drivers", ic:"car", t:"السواقين"},
+    {id:"cars", ic:"hash", t:"العربيات"},
+    {id:"reports", ic:"chart", t:"تقارير", soon:true}
+  ]
+};
+function nav(role, active){
+  return `<div class="nav">${NAV[role].map(n => `
+    <button data-nav="${n.id}" class="${n.id === active ? "on" : ""} ${n.soon ? "soonitem" : ""}">
+      <span class="ic">${ICO[n.ic]}</span><span class="lb">${n.t}</span>${n.soon ? '<span class="soon">قريبًا</span>' : ""}
+    </button>`).join("")}</div>`;
+}
+function bindNav(role, onGo){
+  document.querySelectorAll("[data-nav]").forEach(b => {
+    b.addEventListener("click", () => {
+      const id = b.dataset.nav;
+      const item = NAV[role].find(x => x.id === id);
+      if (item && item.soon) { toast("ده في المرحلة الجاية"); return; }
+      onGo(id);
+    });
+  });
+}
+
+/* ============ auth screen ============ */
+let authMode = "login", authRole = "parent";
+
+function renderAuth(msg){
+  clearSubs(); stopBroadcastIfAny();
+  APP.innerHTML = `
+  <div class="wrap">
+    <div class="hero">
+      <div class="logo">${ICO.bus}</div>
+      <h1 class="h1" style="margin-top:12px">أتوبيس الحضانة</h1>
+      <p class="sub">متابعة الأتوبيس والسواق والأهل في مكان واحد</p>
+    </div>
+    ${msg ? `<div class="err">${esc(msg)}</div>` : ""}
+    <div class="card">
+      <div class="tabs">
+        <button data-mode="login" class="${authMode==="login"?"on":""}">دخول</button>
+        <button data-mode="signup" class="${authMode==="signup"?"on":""}">حساب جديد</button>
+      </div>
+      <form id="authForm">
+        ${authMode === "signup" ? `
+        <label class="fld"><span>الاسم</span><input type="text" id="fName" placeholder="اسمك" autocomplete="name"></label>
+        <label class="fld"><span>إنت مين؟</span></label>
+        <div class="roles" style="margin-bottom:12px">
+          <button type="button" data-role="driver" class="${authRole==="driver"?"on":""}">سواق</button>
+          <button type="button" data-role="parent" class="${authRole==="parent"?"on":""}">ولي أمر</button>
+          <button type="button" data-role="admin"  class="${authRole==="admin"?"on":""}">أدمن</button>
+        </div>` : ""}
+        <label class="fld"><span>رقم التليفون</span>
+          <input type="tel" id="fPhone" inputmode="numeric" placeholder="01xxxxxxxxx" autocomplete="tel"></label>
+        <label class="fld"><span>الباسورد</span>
+          <input type="password" id="fPass" placeholder="6 حروف على الأقل" autocomplete="${authMode==="signup"?"new-password":"current-password"}"></label>
+        <button class="btn" id="fGo" type="submit">${authMode==="signup" ? "إنشاء الحساب" : "دخول"}</button>
+      </form>
+      <div id="authErr"></div>
+    </div>
+    <p class="muted center small">الدخول برقم التليفون والباسورد — من غير رسايل ولا أكواد.</p>
+  </div>`;
+
+  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+    authMode = b.dataset.mode; renderAuth();
+  }));
+  document.querySelectorAll("[data-role]").forEach(b => b.addEventListener("click", () => {
+    authRole = b.dataset.role;
+    document.querySelectorAll("[data-role]").forEach(x => x.classList.toggle("on", x.dataset.role === authRole));
+  }));
+  document.getElementById("authForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = authMode === "signup" ? document.getElementById("fName").value.trim() : "";
+    const phone = document.getElementById("fPhone").value.trim();
+    const pass = document.getElementById("fPass").value;
+    const errEl = document.getElementById("authErr");
+    errEl.innerHTML = "";
+    const fail = m => { errEl.innerHTML = `<div class="err" style="margin-top:10px">${esc(m)}</div>`; };
+    if (authMode === "signup" && name.length < 2) return fail("اكتب الاسم");
+    if (!validPhone(phone)) return fail("رقم التليفون لازم يبقى 01 و11 رقم");
+    if (pass.length < 6) return fail("الباسورد 6 حروف على الأقل");
+
+    if (DEMO) { toast("وضع المعاينة — مفيش حفظ"); return; }
+    const btn = document.getElementById("fGo");
+    btn.disabled = true; btn.textContent = "لحظة…";
+    try {
+      if (authMode === "login") {
+        await signInWithEmailAndPassword(auth, emailFor(phone), pass);
+      } else {
+        signingUp = true;
+        let cred;
+        try { cred = await createUserWithEmailAndPassword(auth, emailFor(phone), pass); }
+        catch (e4) { signingUp = false; throw e4; }
+        const uid = cred.user.uid;
+        try {
+          const batch = writeBatch(db);
+          batch.set(doc(db, "users", uid), {
+            uid, role: authRole, name, phone: normPhone(phone), orgId: ORG, createdAt: serverTimestamp()
+          });
+          if (authRole === "admin") {
+            batch.set(doc(db, "admins", uid), { uid, name, phone: normPhone(phone), orgId: ORG, createdAt: serverTimestamp() });
+            batch.set(doc(db, "system", "bootstrap"), { uid, createdAt: serverTimestamp() });
+          }
+          await batch.commit();
+          signingUp = false;
+          await route();
+        } catch (e2) {
+          signingUp = false;
+          try { await deleteUser(cred.user); } catch (e3) {}
+          if (authRole === "admin") throw new Error("فيه أدمن متسجل بالفعل. سجّل دخول بحساب الأدمن.");
+          throw e2;
+        }
+      }
+    } catch (e) {
+      btn.disabled = false; btn.textContent = authMode === "signup" ? "إنشاء الحساب" : "دخول";
+      fail(authError(e));
+    }
+  });
+}
+function authError(e){
+  const c = (e && e.code) || "";
+  if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "الرقم أو الباسورد غلط";
+  if (c.includes("email-already-in-use")) return "الرقم ده متسجل قبل كده — جرّب تدخل";
+  if (c.includes("weak-password")) return "الباسورد ضعيف، 6 حروف على الأقل";
+  if (c.includes("network")) return "مفيش نت — جرّب تاني";
+  if (c.includes("permission-denied")) return "مش مسموح — جرّب تاني أو كلّم الأدمن";
+  return (e && e.message) ? e.message : "حصلت مشكلة، جرّب تاني";
+}
+
+/* ============ boot / routing ============ */
+let signingUp = false;
+
+async function route(){
+  const u = auth.currentUser;
+  if (!u) { renderAuth(); return; }
+  try {
+    const snap = await getDoc(doc(db, "users", u.uid));
+    if (!snap.exists()) { await signOut(auth); renderAuth("الحساب ناقص — اعمل حساب جديد"); return; }
+    const p = snap.data();
+    if (p.role === "admin") renderAdmin("pending");
+    else if (p.role === "driver") renderDriver();
+    else renderParent();
+  } catch (e) {
+    renderAuth(authError(e));
+  }
+}
+
+async function boot(){
+  if (DEMO) { demoBoot(); return; }
+  if (!CFG) { renderNoConfig(); return; }
+  onAuthStateChanged(auth, async u => {
+    if (!u) { renderAuth(); return; }
+    if (signingUp) return;
+    route();
+  });
+}
+
+/* ============ driver ============ */
+async function renderDriver(){
+  clearSubs();
+  const u = auth.currentUser;
+  const snap = await getDoc(doc(db, "drivers", u.uid));
+  if (!snap.exists()) { renderDriverForm(); return; }
+  const d = snap.data();
+  if (d.status === "approved") renderDriverHome(d);
+  else renderDriverStatus(d);
+}
+
+function driverNavHome(){ return nav("driver", "home"); }
+
+function renderDriverForm(err, old){
+  clearSubs(); stopBroadcastIfAny();
+  APP.innerHTML = `
+  <div class="wrap">
+    <h1 class="h1">تسجيل السواق</h1>
+    <p class="sub" style="margin-bottom:14px">ابعت بياناتك ورخصك، والإدارة تراجعها.</p>
+    ${err ? `<div class="err">${esc(err)}</div>` : ""}
+    <div class="card">
+      <form id="drvForm">
+        <label class="fld"><span>الاسم</span><input type="text" id="dName" value="${esc(old?.name || "")}" placeholder="اسم السواق"></label>
+        <label class="fld"><span>رقم العربية</span><input type="tel" id="dCar" inputmode="numeric" value="${esc(old?.carNumber || "")}" placeholder="مثال: 12"></label>
+        <label class="fld"><span>صورة رخصة السواق</span></label>
+        <div class="filebox" style="margin-bottom:12px">
+          <label for="fLic" style="cursor:pointer"><span id="pLic" class="thumbwrap">${old?.licence ? `<img class="thumb" src="${old.licence}" alt="">` : '<span class="thumb ph">صوّر</span>'}</span></label>
+          <div class="spread">
+            <div class="b small">صوّر الرخصة</div>
+            <div class="muted small">صورة واضحة، الأرقام تبان</div>
+          </div>
+          <input type="file" id="fLic" accept="image/*" capture="environment">
+        </div>
+        <label class="fld"><span>صورة رخصة العربية</span></label>
+        <div class="filebox" style="margin-bottom:14px">
+          <label for="fCar" style="cursor:pointer"><span id="pCar" class="thumbwrap">${old?.carLicence ? `<img class="thumb" src="${old.carLicence}" alt="">` : '<span class="thumb ph">صوّر</span>'}</span></label>
+          <div class="spread">
+            <div class="b small">صوّر رخصة العربية</div>
+            <div class="muted small">الرخصة سارية</div>
+          </div>
+          <input type="file" id="fCar" accept="image/*" capture="environment">
+        </div>
+        <button class="btn" id="dGo" type="submit">ابعت الطلب للمراجعة</button>
+      </form>
+    </div>
+    <button class="btn ghost sm" id="logoutBtn" style="width:100%">خروج</button>
+  </div>`;
+
+  const imgs = { lic: old?.licence || "", car: old?.carLicence || "" };
+  const wire = (inputId, previewId, key) => {
+    document.getElementById(inputId).addEventListener("change", async e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const data = await compress(f);
+        imgs[key] = data;
+        document.getElementById(previewId).innerHTML = `<img class="thumb" src="${data}" alt="">`;
+      } catch (e2) { toast("مش قادر أقرا الصورة"); }
+    });
+  };
+  wire("fLic", "pLic", "lic");
+  wire("fCar", "pCar", "car");
+  document.getElementById("pLic").addEventListener("click", e => { if (imgs.lic) { e.preventDefault(); showImage(imgs.lic); } });
+  document.getElementById("pCar").addEventListener("click", e => { if (imgs.car) { e.preventDefault(); showImage(imgs.car); } });
+  document.getElementById("logoutBtn").addEventListener("click", doLogout);
+
+  document.getElementById("drvForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = document.getElementById("dName").value.trim();
+    const carNumber = document.getElementById("dCar").value.replace(/\D/g, "");
+    const fail = m => { toast(m); };
+    if (name.length < 2) return fail("اكتب الاسم");
+    if (!carNumber) return fail("اكتب رقم العربية");
+    if (!imgs.lic) return fail("صوّر رخصة السواق");
+    if (!imgs.car) return fail("صوّر رخصة العربية");
+    if (DEMO) return toast("وضع المعاينة — مفيش حفظ");
+
+    const btn = document.getElementById("dGo");
+    btn.disabled = true; btn.textContent = "بيبعت…";
+    try {
+      const uid = auth.currentUser.uid;
+      const ref = doc(db, "drivers", uid);
+      const exists = (await getDoc(ref)).exists();
+      const payload = {
+        uid, orgId: ORG, name, phone: normPhone(document.getElementById("fPhone")?.value || ""),
+        carNumber, licence: imgs.lic, carLicence: imgs.car,
+        status: "pending", note: "", updatedAt: serverTimestamp()
+      };
+      if (!exists) payload.createdAt = serverTimestamp();
+      await setDoc(ref, payload, { merge: true });
+      toast("وصل الطلب — مستني موافقة الإدارة");
+      renderDriver();
+    } catch (e2) {
+      btn.disabled = false; btn.textContent = "ابعت الطلب للمراجعة";
+      toast(authError(e2));
+    }
+  });
+}
+
+function renderDriverStatus(d){
+  clearSubs(); stopBroadcastIfAny();
+  const rejected = d.status === "rejected" || d.status === "suspended";
+  APP.innerHTML = `
+  <div class="wrap">
+    <div class="card">
+      <div class="row between">
+        <div><div class="h1" style="font-size:18px">${esc(d.name || "سواق")}</div>
+        <div class="muted small">عربية رقم ${esc(d.carNumber || "—")}</div></div>
+        ${statusChip(d.status)}
+      </div>
+      <hr class="sep">
+      <p class="muted" style="margin:0">
+        ${rejected ? (d.status === "suspended" ? "حسابك موقوف دلوقتي. كلّم الإدارة." : "الطلب اترفض." + (d.note ? " السبب: " + esc(d.note) : ""))
+                   : "طلبك وصل ومستني موافقة الإدارة. أول ما يتم الموافقة، هتفتح لك شاشة البث على طول."}
+      </p>
+      ${rejected ? `<button class="btn" id="editBtn" style="margin-top:12px">عدّل وابعت تاني</button>` : ""}
+    </div>
+    <button class="btn ghost sm" id="logoutBtn" style="width:100%">خروج</button>
+  </div>`;
+  const ed = document.getElementById("editBtn");
+  if (ed) ed.addEventListener("click", () => renderDriverForm("", d));
+  document.getElementById("logoutBtn").addEventListener("click", doLogout);
+  // keep watching for approval
+  if (!DEMO) {
+    const u = auth.currentUser;
+    sub(onSnapshot(doc(db, "drivers", u.uid), s => {
+      if (!s.exists()) return;
+      const nd = s.data();
+      if (nd.status === "approved") renderDriverHome(nd);
+      else if (nd.status !== d.status) renderDriverStatus(nd);
+    }));
+  }
+}
+
+function renderDriverHome(d){
+  clearSubs();
+  const live = window.__bc || {on:false, last:0, count:0};
+  APP.innerHTML = `
+  <div class="wrap">
+    <div class="card">
+      <div class="row between">
+        <div><div class="h1" style="font-size:18px">${esc(d.name || "سواق")}</div>
+        <div class="muted small">عربية رقم ${esc(d.carNumber || "—")}</div></div>
+        ${statusChip(d.status)}
+      </div>
+    </div>
+
+    <div class="card" data-broadcast>
+      <div class="row between" style="margin-bottom:10px">
+        <div class="b">بثّ مكان العربية</div>
+        <span class="chip ${live.on ? "ok" : "gray"}" id="bcChip">${live.on ? "شغال" : "واقف"}</span>
+      </div>
+      <p class="muted small" style="margin:0 0 12px">
+        لما تشغّل البث، الأهل يشوفوا العربية على الخريطة. سيب التطبيق مفتوح على الشاشة طول ما إنت ماشي.
+      </p>
+      <button class="btn ${live.on ? "ghost" : "bus"}" id="bcBtn">${live.on ? "وقّف البث" : "ابدأ البث"}</button>
+      <div class="muted small" id="bcInfo" style="margin-top:10px;text-align:center">
+        ${live.on ? "آخر إرسال: " + ago(live.last) + " · " + live.count + " إرسال" : "مفيش إرسال دلوقتي"}
+      </div>
+    </div>
+
+    <div class="card" style="opacity:.65">
+      <div class="row between"><div class="b">خط السير</div><span class="chip gray">قريبًا</span></div>
+      <div class="muted small">هتلاقي هنا ترتيب الأطفال اللي هتمر عليهم الصبح.</div>
+    </div>
+    <div class="card" style="opacity:.65">
+      <div class="row between"><div class="b">بلاغ عن مشكلة</div><span class="chip gray">قريبًا</span></div>
+      <div class="muted small">عربية عطلانة، مش نازل، أي حاجة.</div>
+    </div>
+  </div>
+  ${nav("driver", "home")}`;
+
+  bindNav("driver", id => {
+    if (id === "me") renderAccount("driver", d);
+  });
+  if (!DEMO) {
+    const uid = auth.currentUser.uid;
+    sub(onSnapshot(doc(db, "drivers", uid), s2 => {
+      if (!s2.exists()) return;
+      const nd = s2.data();
+      if (nd.status !== "approved") { stopBroadcastIfAny(); renderDriverStatus(nd); }
+    }));
+  }
+  document.getElementById("bcBtn").addEventListener("click", () => {
+    if (window.__bc && window.__bc.on) stopBroadcast();
+    else startBroadcast(d);
+  });
+}
+
+/* ---- live broadcast ---- */
+function haversine(a, b){
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(b[0] - a[0]), dLng = r(b[1] - a[1]);
+  const s = Math.sin(dLat/2)**2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+async function startBroadcast(d){
+  if (DEMO) return toast("وضع المعاينة — مفيش بث");
+  if (!navigator.geolocation) return toast("المتصفح مش بيدعم تحديد الموقع");
+  if (!window.isSecureContext) return toast("لازم تفتح اللينك على https");
+  const uid = auth.currentUser.uid;
+  const st = { on: true, watchId: null, last: 0, count: 0, wake: null, lastPos: null };
+  window.__bc = st;
+  try { if ("wakeLock" in navigator) st.wake = await navigator.wakeLock.request("screen"); } catch (e) {}
+  const write = async p => {
+    const c = p.coords;
+    const pos = [c.latitude, c.longitude];
+    const now = Date.now();
+    const moved = st.lastPos ? haversine(st.lastPos, pos) : 999;
+    if (now - st.last < 8000 && moved < 25) return;
+    st.last = now; st.lastPos = pos; st.count++;
+    try {
+      await setDoc(doc(db, "live", uid), {
+        lat: c.latitude, lng: c.longitude, accuracy: Math.round(c.accuracy || 0),
+        heading: c.heading || 0, speed: c.speed || 0,
+        driverName: d.name || "", carNumber: d.carNumber || "", orgId: ORG,
+        online: true, updatedAt: serverTimestamp()
+      });
+    } catch (e) { toast("مش قادر يبعت الموقع"); }
+    const info = document.getElementById("bcInfo");
+    if (info) info.textContent = "آخر إرسال: " + ago(st.last) + " · " + st.count + " إرسال";
+  };
+  st.watchId = navigator.geolocation.watchPosition(
+    write,
+    e => toast(e.code === 1 ? "لازم تسمح بالموقع من إعدادات المتصفح" : "مش لاقي إشارة GPS"),
+    { enableHighAccuracy: true, maximumAge: 5000, timeout: 25000 }
+  );
+  // refresh the "last sent" line every 15s
+  st.tick = setInterval(() => {
+    const info = document.getElementById("bcInfo");
+    if (info && window.__bc && window.__bc.on) info.textContent = "آخر إرسال: " + ago(window.__bc.last) + " · " + window.__bc.count + " إرسال";
+  }, 15000);
+  const btn = document.getElementById("bcBtn"), chip = document.getElementById("bcChip");
+  if (btn) { btn.textContent = "وقّف البث"; btn.className = "btn ghost"; }
+  if (chip) { chip.textContent = "شغال"; chip.className = "chip ok"; }
+}
+async function stopBroadcast(){
+  const st = window.__bc;
+  if (!st) return;
+  st.on = false;
+  if (st.watchId != null) navigator.geolocation.clearWatch(st.watchId);
+  if (st.tick) clearInterval(st.tick);
+  if (st.wake) { try { await st.wake.release(); } catch (e) {} }
+  if (!DEMO) {
+    try {
+      await updateDoc(doc(db, "live", auth.currentUser.uid), { online: false, updatedAt: serverTimestamp() });
+    } catch (e) {}
+  }
+  window.__bc = { on: false, last: st.last, count: st.count };
+  const btn = document.getElementById("bcBtn"), chip = document.getElementById("bcChip"), info = document.getElementById("bcInfo");
+  if (btn) { btn.textContent = "ابدأ البث"; btn.className = "btn bus"; }
+  if (chip) { chip.textContent = "واقف"; chip.className = "chip gray"; }
+  if (info) info.textContent = "البث وقف";
+}
+
+/* ============ parent ============ */
+async function renderParent(){
+  clearSubs();
+  const u = auth.currentUser;
+  const snap = await getDocs(query(collection(db, "children"), where("parentUid", "==", u.uid)));
+  const kids = snap.docs.map(x => ({ id: x.id, ...x.data() }));
+  if (!kids.length) { renderParentAddChild(); return; }
+  renderParentMap(kids);
+}
+
+async function renderParentAddChild(err){
+  clearSubs(); stopBroadcastIfAny();
+  let cars = [];
+  if (!DEMO) {
+    try {
+      const cs = await getDocs(query(collection(db, "cars"), where("orgId", "==", ORG), where("active", "==", true)));
+      cars = cs.docs.map(x => x.data());
+    } catch (e) {}
+  } else {
+    cars = [{number:"12", driverName:"أحمد سيد"}, {number:"7", driverName:"محمود فتحي"}];
+  }
+  cars.sort((a, b) => String(a.number).localeCompare(String(b.number), "ar", {numeric:true}));
+  APP.innerHTML = `
+  <div class="wrap">
+    <h1 class="h1">أضف طفلك</h1>
+    <p class="sub" style="margin-bottom:14px">اختار العربية اللي طفلك بيركبها.</p>
+    ${err ? `<div class="err">${esc(err)}</div>` : ""}
+    <div class="card">
+      <form id="kidForm">
+        <label class="fld"><span>اسم الطفل</span><input type="text" id="kName" placeholder="اسم الطفل"></label>
+        <label class="fld"><span>العربية</span>
+          <select id="kCar">
+            <option value="">اختار العربية</option>
+            ${cars.map(c => `<option value="${esc(c.number)}">عربية رقم ${esc(c.number)}${c.driverName ? " — " + esc(c.driverName) : ""}</option>`).join("")}
+          </select>
+        </label>
+        ${cars.length ? "" : '<p class="muted small">لسه مفيش عربيات متسجلة. كلّم إدارة الحضانة.</p>'}
+        <button class="btn" id="kGo" type="submit">حفظ</button>
+      </form>
+    </div>
+    <button class="btn ghost sm" id="logoutBtn" style="width:100%">خروج</button>
+  </div>`;
+  document.getElementById("logoutBtn").addEventListener("click", doLogout);
+  document.getElementById("kidForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = document.getElementById("kName").value.trim();
+    const carNumber = document.getElementById("kCar").value;
+    if (name.length < 2) return toast("اكتب اسم الطفل");
+    if (!carNumber) return toast("اختار العربية");
+    if (DEMO) return toast("وضع المعاينة — مفيش حفظ");
+    const btn = document.getElementById("kGo");
+    btn.disabled = true; btn.textContent = "بيحفظ…";
+    try {
+      await addDoc(collection(db, "children"), {
+        parentUid: auth.currentUser.uid, name, carNumber, orgId: ORG, createdAt: serverTimestamp()
+      });
+      renderParent();
+    } catch (e2) {
+      btn.disabled = false; btn.textContent = "حفظ";
+      toast(authError(e2));
+    }
+  });
+}
+
+let map = null, markers = {};
+
+async function renderParentMap(kids){
+  clearSubs();
+  APP.innerHTML = `
+  <div id="map"></div>
+  <div class="maphead">
+    <div class="card">
+      <div class="row between">
+        <div><div class="b">${esc(kids.map(k => k.name).join(" و "))}</div>
+        <div class="muted small" id="mSub">عربية رقم ${esc(kids.map(k => k.carNumber).join(" / "))}</div></div>
+        <span class="chip gray" id="mChip">بيحمّل…</span>
+      </div>
+    </div>
+  </div>
+  <div class="sheet" id="mSheet">
+    <div class="row between">
+      <div>
+        <div class="b" id="mTitle">مكان العربية</div>
+        <div class="muted small" id="mInfo">مستني إشارة من تليفون السواق…</div>
+      </div>
+      <button class="btn ghost sm" id="mCenter">على الخريطة</button>
+    </div>
+  </div>
+  ${nav("parent", "map")}`;
+
+  if (map) { try { map.remove(); } catch (e) {} }
+  markers = {};
+  map = L.map("map", { zoomControl: false }).setView([30.0444, 31.2357], 12);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: "© OpenStreetMap"
+  }).addTo(map);
+  setTimeout(() => map && map.invalidateSize(), 250);
+
+  bindNav("parent", id => {
+    if (id === "me") renderAccount("parent", { kids });
+  });
+  document.getElementById("mCenter").addEventListener("click", centerMap);
+
+  if (DEMO) {
+    const demoPos = [30.0444, 31.2357];
+    setMarker(kids[0].carNumber, demoPos, true, "أحمد سيد");
+    document.getElementById("mChip").textContent = "شغالة";
+    document.getElementById("mChip").className = "chip ok";
+    document.getElementById("mInfo").textContent = "آخر تحديث: دلوقتي";
+    return;
+  }
+
+  // resolve each child's car -> driver -> live doc
+  kids.forEach(async k => {
+    try {
+      const cs = await getDocs(query(collection(db, "cars"), where("number", "==", String(k.carNumber)), where("orgId", "==", ORG)));
+      if (cs.empty) { setSheetState("مفيش عربية بالرقم ده — كلّم الإدارة"); return; }
+      const car = cs.docs[0].data();
+      sub(onSnapshot(doc(db, "live", car.driverUid), s => {
+        if (!s.exists()) { setSheetState("العربية مش بتبث دلوقتي"); setMarker(k.carNumber, null, false); return; }
+        const L2 = s.data();
+        const ms = tsToMs(L2.updatedAt);
+        const fresh = L2.online !== false && (Date.now() - ms) < 120000;
+        setMarker(k.carNumber, [L2.lat, L2.lng], fresh, car.driverName);
+        const chip = document.getElementById("mChip");
+        if (chip) {
+          chip.textContent = fresh ? "شغالة" : "واقفة";
+          chip.className = "chip " + (fresh ? "ok" : "gray");
+        }
+        const info = document.getElementById("mInfo");
+        if (info) info.textContent = fresh
+          ? "آخر تحديث: " + ago(ms) + " · عربية رقم " + k.carNumber
+          : "آخر إشارة كانت " + ago(ms) + " — العربية مش بتبث دلوقتي";
+      }));
+    } catch (e) {}
+  });
+}
+
+function setSheetState(t){
+  const el = document.getElementById("mInfo");
+  if (el) el.textContent = t;
+}
+function setMarker(carNumber, pos, fresh, driverName){
+  if (!map) return;
+  const id = "c" + carNumber;
+  if (!pos) {
+    if (markers[id]) { markers[id].remove(); delete markers[id]; }
+    return;
+  }
+  const icon = L.divIcon({
+    className: "", iconSize: [44, 44], iconAnchor: [22, 22],
+    html: `<div class="buspin ${fresh ? "" : "offpin"}">${ICO.bus}</div>`
+  });
+  if (markers[id]) markers[id].setLatLng(pos).setIcon(icon);
+  else {
+    markers[id] = L.marker(pos, { icon }).addTo(map).bindPopup("عربية رقم " + carNumber + (driverName ? "<br>" + esc(driverName) : ""));
+    map.setView(pos, 15);
+  }
+}
+function centerMap(){
+  const first = Object.values(markers)[0];
+  if (first && map) map.setView(first.getLatLng(), 15);
+}
+
+/* ============ admin ============ */
+let adminTab = "pending";
+
+async function renderAdmin(tab){
+  clearSubs();
+  adminTab = tab || adminTab;
+  APP.innerHTML = `
+  <div class="wrap">
+    <div class="row between" style="margin-bottom:12px">
+      <div><h1 class="h1">لوحة الإدارة</h1><p class="sub">حضانة واحدة · أتوبيس الحضانة</p></div>
+      <button class="btn ghost sm" id="logoutBtn">خروج</button>
+    </div>
+    <div id="adminBody"><div class="empty"><span class="e">⏳</span>بيحمّل…</div></div>
+  </div>
+  ${nav("admin", adminTab)}`;
+  document.getElementById("logoutBtn").addEventListener("click", doLogout);
+  bindNav("admin", id => renderAdmin(id));
+
+  const body = document.getElementById("adminBody");
+  if (DEMO) { demoAdmin(body); return; }
+
+  if (adminTab === "pending") {
+    sub(onSnapshot(query(collection(db, "drivers"), where("status", "==", "pending")), s => {
+      const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => tsToMs(b.createdAt) - tsToMs(a.createdAt));
+      body.innerHTML = list.length ? list.map(d => pendingCard(d)).join("")
+        : `<div class="empty"><span class="e">📥</span>مفيش طلبات جديدة</div>`;
+      list.forEach(d => bindPending(d));
+    }, e => body.innerHTML = `<div class="err">${esc(authError(e))}</div>`));
+  }
+
+  if (adminTab === "drivers") {
+    sub(onSnapshot(query(collection(db, "drivers"), where("status", "==", "approved")), async s => {
+      const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!list.length) { body.innerHTML = `<div class="empty"><span class="e">🚐</span>مفيش سواقين مقبولين لسه</div>`; return; }
+      const lives = {};
+      await Promise.all(list.map(async d => {
+        try { const l = await getDoc(doc(db, "live", d.uid)); if (l.exists()) lives[d.uid] = l.data(); } catch (e) {}
+      }));
+      body.innerHTML = list.map(d => {
+        const l = lives[d.uid];
+        const ms = l ? tsToMs(l.updatedAt) : 0;
+        const on = l && l.online !== false && (Date.now() - ms) < 120000;
+        return driverRowHTML(d, on, ms);
+      }).join("");
+      body.querySelectorAll("[data-suspend]").forEach(b => b.addEventListener("click", async () => {
+        if (!confirm("إيقاف السواق ده؟")) return;
+        try { await updateDoc(doc(db, "drivers", b.dataset.suspend), { status: "suspended", updatedAt: serverTimestamp() }); toast("اتوقف"); }
+        catch (e) { toast(authError(e)); }
+      }));
+      body.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
+        if (!confirm("حذف السواق خالص؟")) return;
+        try { await deleteDoc(doc(db, "drivers", b.dataset.del)); toast("اتحذف"); }
+        catch (e) { toast(authError(e)); }
+      }));
+    }, e => body.innerHTML = `<div class="err">${esc(authError(e))}</div>`));
+  }
+
+  if (adminTab === "cars") {
+    sub(onSnapshot(query(collection(db, "cars"), where("orgId", "==", ORG)), s => {
+      const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => String(a.number).localeCompare(String(b.number), "ar", {numeric: true}));
+      body.innerHTML = list.length ? list.map(carRowHTML).join("")
+        : `<div class="empty"><span class="e">🔢</span>مفيش عربيات — العربيات بتتضاف لوحدها لما توافق على سواق</div>`;
+      body.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("click", async () => {
+        try { await updateDoc(doc(db, "cars", b.dataset.toggle), { active: b.dataset.active !== "1" }); }
+        catch (e) { toast(authError(e)); }
+      }));
+    }, e => body.innerHTML = `<div class="err">${esc(authError(e))}</div>`));
+  }
+}
+
+function driverRowHTML(d, on, ms){
+  return `<div class="card">
+    <div class="row between">
+      <div><div class="b">${esc(d.name)}</div>
+        <div class="muted small">عربية رقم ${esc(d.carNumber)} · ${esc(d.phone || "")}</div></div>
+      <span class="chip ${on ? "ok" : "gray"}">${on ? "بيبث دلوقتي" : "مش بيبث"}</span>
+    </div>
+    <div class="muted small" style="margin-top:6px">${ms ? "آخر إشارة: " + ago(ms) : "لسه مفتحش التطبيق"}</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost sm" data-suspend="${d.id}">إيقاف</button>
+      <button class="btn plain sm" data-del="${d.id}">حذف</button>
+    </div>
+  </div>`;
+}
+function carRowHTML(c){
+  return `<div class="card">
+    <div class="row between">
+      <div class="row"><div class="logo" style="width:44px;height:44px;border-radius:12px;font-size:18px;box-shadow:none">${esc(c.number)}</div>
+        <div style="margin-inline-start:10px"><div class="b">عربية رقم ${esc(c.number)}</div>
+        <div class="muted small">${esc(c.driverName || "")} ${c.driverPhone ? "· " + esc(c.driverPhone) : ""}</div>
+        <div class="muted small">${c.active ? "شغالة" : "موقوفة"}</div></div></div>
+      <button class="btn ghost sm" data-toggle="${c.id}" data-active="${c.active ? "1" : "0"}">${c.active ? "إيقاف" : "تشغيل"}</button>
+    </div>
+  </div>`;
+}
+
+function pendingCard(d){
+  return `<div class="card" data-card="${d.id}">
+    <div class="row between">
+      <div><div class="b">${esc(d.name)}</div>
+        <div class="muted small">${esc(d.phone || "")} · عربية رقم ${esc(d.carNumber)}</div></div>
+      ${statusChip(d.status)}
+    </div>
+    <div class="row" style="margin-top:10px;gap:12px;align-items:flex-start">
+      <div style="text-align:center">
+        ${d.licence ? `<img class="thumb" src="${esc(d.licence)}" data-img="${esc(d.licence)}" alt="رخصة السواق">` : '<div class="thumb ph">مفيش صورة</div>'}
+        <div class="muted small" style="margin-top:4px">رخصة السواق</div>
+      </div>
+      <div style="text-align:center">
+        ${d.carLicence ? `<img class="thumb" src="${esc(d.carLicence)}" data-img="${esc(d.carLicence)}" alt="رخصة العربية">` : '<div class="thumb ph">مفيش صورة</div>'}
+        <div class="muted small" style="margin-top:4px">رخصة العربية</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn sm spread" data-approve="${d.id}">موافقة</button>
+      <button class="btn warn sm spread" data-reject="${d.id}">رفض</button>
+    </div>
+  </div>`;
+}
+function bindPending(d){
+  const card = document.querySelector(`[data-card="${d.id}"]`);
+  if (!card) return;
+  card.querySelectorAll("[data-img]").forEach(img => img.addEventListener("click", () => {
+    if (img.dataset.img) showImage(img.dataset.img);
+  }));
+  const ap = card.querySelector("[data-approve]");
+  if (ap) ap.addEventListener("click", () => approveDriver(d));
+  const rj = card.querySelector("[data-reject]");
+  if (rj) rj.addEventListener("click", () => rejectDriver(d));
+}
+async function approveDriver(d){
+  if (DEMO) return toast("وضع المعاينة");
+  if (!confirm("قبول " + d.name + " وعربية رقم " + d.carNumber + "؟")) return;
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "drivers", d.id), { status: "approved", note: "", reviewedAt: serverTimestamp() });
+    const existing = await getDocs(query(collection(db, "cars"), where("number", "==", String(d.carNumber)), where("orgId", "==", ORG)));
+    if (existing.empty) {
+      const carRef = doc(collection(db, "cars"));
+      batch.set(carRef, {
+        number: String(d.carNumber), driverUid: d.uid, driverName: d.name, driverPhone: d.phone || "",
+        active: true, orgId: ORG, createdAt: serverTimestamp()
+      });
+    } else {
+      batch.update(existing.docs[0].ref, { driverUid: d.uid, driverName: d.name, driverPhone: d.phone || "", active: true });
+    }
+    await batch.commit();
+    toast("اتقبل ✓");
+  } catch (e) { toast(authError(e)); }
+}
+async function rejectDriver(d){
+  if (DEMO) return toast("وضع المعاينة");
+  const reason = prompt("سبب الرفض (اختياري):") || "";
+  try {
+    await updateDoc(doc(db, "drivers", d.id), { status: "rejected", note: reason, reviewedAt: serverTimestamp() });
+    toast("اترفض");
+  } catch (e) { toast(authError(e)); }
+}
+
+/* ============ account ============ */
+async function renderAccount(role, extra){
+  clearSubs(); stopBroadcastIfAny();
+  let name = "", phone = "", status = "";
+  if (!DEMO) {
+    const s = await getDoc(doc(db, "users", auth.currentUser.uid));
+    if (s.exists()) { name = s.data().name; phone = s.data().phone; }
+    if (role === "driver") {
+      const d = await getDoc(doc(db, "drivers", auth.currentUser.uid));
+      if (d.exists()) status = d.data().status;
+    }
+  } else { name = "محمود"; phone = "01000000000"; status = "approved"; }
+  APP.innerHTML = `
+  <div class="wrap">
+    <h1 class="h1">حسابي</h1>
+    <div class="card" style="margin-top:12px">
+      <div class="row"><div class="logo" style="width:52px;height:52px;border-radius:14px;font-size:24px;box-shadow:none">👤</div>
+        <div style="margin-inline-start:12px"><div class="b">${esc(name || "—")}</div>
+        <div class="muted small">${esc(phone || "")}</div></div></div>
+      <hr class="sep">
+      <div class="row between"><span class="muted small">نوع الحساب</span>
+        <span class="b small">${role === "driver" ? "سواق" : role === "parent" ? "ولي أمر" : "أدمن"}</span></div>
+      ${role === "driver" ? `<div class="row between" style="margin-top:8px"><span class="muted small">حالة الحساب</span>${statusChip(status)}</div>` : ""}
+    </div>
+    <div class="card" style="opacity:.65">
+      <div class="row between"><div class="b">الإشعارات</div><span class="chip gray">قريبًا</span></div>
+      <div class="muted small">جرس لما العربية تقرب من البيت.</div>
+    </div>
+    <button class="btn ghost" id="logoutBtn">خروج</button>
+  </div>
+  ${nav(role, "me")}`;
+  bindNav(role, id => {
+    if (id === "home" || id === "map") { role === "driver" ? renderDriver() : renderParent(); }
+  });
+  document.getElementById("logoutBtn").addEventListener("click", doLogout);
+}
+
+async function doLogout(){
+  clearSubs(); stopBroadcastIfAny();
+  if (DEMO) { location.search = ""; return; }
+  await signOut(auth);
+  renderAuth();
+}
+
+/* ============ no config yet ============ */
+function renderNoConfig(){
+  APP.innerHTML = `
+  <div class="wrap">
+    <div class="hero"><div class="logo">${ICO.bus}</div>
+      <h1 class="h1" style="margin-top:12px">أتوبيس الحضانة</h1></div>
+    <div class="card">
+      <div class="b" style="margin-bottom:6px">الإعدادات لسه ما اتحطتش</div>
+      <p class="muted" style="margin:0 0 12px">
+        افتح <b>config.js</b> في الريبو، والصق فيه إعدادات فايربيس (الـ config من Project settings)،
+        وبعدين اعمل Commit. الخطوات كلها في صفحة <b>setup.html</b>.
+      </p>
+      <a class="btn" href="setup.html">افتح خطوات التشغيل</a>
+    </div>
+  </div>`;
+}
+
+/* ============ demo (preview only) ============ */
+function demoBoot(){
+  if (DEMO_ROLE === "driver") {
+    renderDriverHome({ name: "أحمد سيد", carNumber: "12", status: "approved", phone: "01012345678" });
+    const b = document.getElementById("bcBtn");
+    if (b) b.addEventListener("click", () => toast("وضع المعاينة — البث بيشتغل بعد الرفع"));
+  } else if (DEMO_ROLE === "parent") {
+    renderParentMap([{ name: "يوسف", carNumber: "12" }]);
+  } else if (DEMO_ROLE === "admin") {
+    renderAdmin("pending");
+  } else if (DEMO_ROLE === "admindrivers") {
+    renderAdmin("drivers");
+  } else if (DEMO_ROLE === "admincars") {
+    renderAdmin("cars");
+  } else if (DEMO_ROLE === "signup") {
+    authMode = "signup"; renderAuth();
+  } else if (DEMO_ROLE === "driverlive") {
+    window.__bc = { on: true, last: Date.now() - 12000, count: 7 };
+    renderDriverHome({ name: "أحمد سيد", carNumber: "12", status: "approved", phone: "01012345678" });
+  } else if (DEMO_ROLE === "rejected") {
+    renderDriverStatus({ name: "أحمد سيد", carNumber: "12", status: "rejected", note: "صورة الرخصة مش واضحة" });
+  } else if (DEMO_ROLE === "driverform") {
+    renderDriverForm("", { name: "أحمد سيد", carNumber: "12" });
+  } else if (DEMO_ROLE === "pending") {
+    renderDriverStatus({ name: "أحمد سيد", carNumber: "12", status: "pending" });
+  } else if (DEMO_ROLE === "parentadd") {
+    renderParentAddChild();
+  } else {
+    renderAuth();
+  }
+}
+function demoAdmin(body){
+  const list = [
+    { id: "a1", name: "أحمد سيد", phone: "01012345678", carNumber: "12", status: "pending", licence: "", carLicence: "" },
+    { id: "a2", name: "محمود فتحي", phone: "01198765432", carNumber: "7", status: "pending", licence: "", carLicence: "" }
+  ];
+  if (adminTab === "pending") body.innerHTML = list.map(d => pendingCard(d)).join("");
+  else if (adminTab === "drivers") body.innerHTML = driverRowHTML({ id:"d1", name:"أحمد سيد", carNumber:"12", phone:"01012345678" }, true, Date.now() - 20000);
+  else if (adminTab === "cars") body.innerHTML = carRowHTML({ id:"c1", number:"12", driverName:"أحمد سيد", driverPhone:"01012345678", active:true });
+  else body.innerHTML = `<div class="empty"><span class="e">📊</span>التقارير في المرحلة الجاية</div>`;
+}
+
+boot();
+</script>
+</body>
+</html>
